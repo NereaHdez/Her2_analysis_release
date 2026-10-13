@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+tcga_pipeline/_cache/
+# data are not redistributed
+*.parquet
+*.tsv.gz
+*.csv
+*.xlsx
+*.pdf
+*.png

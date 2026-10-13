@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Her2_analysis: analysis code for the ERBB2 mRNA-high HER2-negative breast cancer study"
+version: 1.0.0
+date-released: 2026-10-13
+license: MIT
+repository-code: "https://github.com/NereaHdez/Her2_analysis"
+authors:
+  - family-names: Hernandez
+    given-names: Nerea
+    affiliation: University of Granada
+  - family-names: Garach
+    given-names: Ignacio
+    affiliation: University of Granada
+  - family-names: Ortuño
+    given-names: Francisco M.
+    affiliation: University of Granada
+  - family-names: Herrera
+    given-names: Luis J.
+    affiliation: University of Granada
+  - family-names: Valenzuela
+    given-names: Olga
+    affiliation: University of Granada
+  - family-names: Rojas
+    given-names: Ignacio
+    affiliation: University of Granada
