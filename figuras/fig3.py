@@ -11,6 +11,8 @@ from matplotlib.patches import Rectangle
 
 import estilo as E
 from lienzo import Lienzo, tinte
+import lienzo
+lienzo.SOBRIO = True
 
 E.aplicar()
 CAP = f"{E.RES}/capas"
@@ -24,7 +26,7 @@ CNC = E.CN[1]                 # número de copias (ganancia)
 # ── a: GSEA ─────────────────────────────────────────────────────────────────────────────────────────────
 XA, YA, WA, HA = 3.0, 62.0, 92.0, 63.0
 L.letra(0.0, H - 0.5, 'a')
-L.tarjeta(XA, YA, WA, HA, 'An estrogen-response program in GH$^{-}$', E.GH,
+L.tarjeta(XA, YA, WA, HA, 'Hallmark gene sets, preranked GSEA', E.TINTA,
           'Hallmark gene sets, preranked GSEA. Dot size: −log$_{10}$ FDR; color: the group\nwhere the set is higher.')
 G = {'TCGA\nGH$^{-}$ vs GL$^{-}$': ('C1_gsea_tcga_GHneg_vs_GLneg.tsv', E.GL),
      'SCAN-B\nGH$^{-}$ vs GL$^{-}$': ('C1_gsea_scanb_GHneg_vs_GLneg.tsv', E.GL),
@@ -60,17 +62,21 @@ ax.set_ylim(-0.7, len(sel) - 0.3)
 for sp in ('left', 'bottom'):
     ax.spines[sp].set_visible(False)
 ax.tick_params(axis='y', length=0)
-L.t(XA + 1.8, YA + 3.2, 'open dots: FDR ≥ 0.05', fontsize=5.6, color=E.TINTA2, va='bottom')
+for i in range(len(sel)):
+    ax.axhline(i, color=lienzo.REJILLA, lw=0.35, zorder=0)
+for xv in (0.5, 1.5):
+    ax.axvline(xv, color=lienzo.REJILLA, lw=0.5, zorder=0)
+L.t(XA + 1.8, YA + HA - 1.0, 'Color: group in which the set is higher.\nDot size: −log$_{10}$ FDR. Open: FDR ≥ 0.05.', fontsize=5.4, color=E.TINTA2, linespacing=1.2)
 
 # ── b: varianza ─────────────────────────────────────────────────────────────────────────────────────────
 XB, WB = XA + WA + 4.0, W - (XA + WA + 4.0)
 L.letra(XB - 3.5, H - 0.5, 'b')
-L.tarjeta(XB, YA, WB, HA, 'Two largely separate sources', E.LUMA,
+L.tarjeta(XB, YA, WB, HA, 'Variance of ERBB2 mRNA explained (R$^2$)', E.TINTA,
           'Variance of ERBB2 mRNA in HER2-negative tumors\nexplained by each block of variables (R$^2$).')
 v = pd.read_csv(f"{CAP}/D1_varianza.tsv", sep='\t')
 FIL = [('TCGA', 'TCGA-BRCA'), ('METABRIC con RRBS', 'METABRIC'), ('SCAN-B (solo luminal)', 'SCAN-B')]
 BLO = [('copias', 'copy number', CNC), ('metilacion', 'methylation', METIL), ('luminal', 'luminal (ESR1, FOXA1, GATA3)', E.LUMA)]
-ax = L.ax(XB + 15.0, YA + 14.0, WB - 20.0, HA - 34.0)
+ax = L.ax(XB + 15.0, YA + 14.0, WB - 20.0, HA - 24.0)
 ax.set_facecolor('none')
 for i, (coh, nom) in enumerate(FIL):
     d = v[v.cohorte == coh].set_index('bloque')
@@ -91,6 +97,7 @@ ax.set_xticks([0, 0.1, 0.2, 0.3, 0.4])
 ax.set_yticks([])
 ax.spines['left'].set_visible(False)
 ax.set_xlabel('R$^2$')
+L.rejilla(ax, 'x')
 ax.set_ylim(-0.6, len(FIL) - 0.4)
 yl = YA + 3.4
 x = XB + 2.0
@@ -103,12 +110,12 @@ for _, nom, col in BLO + [(None, 'shared', COMP)]:
 YC, HCc = 3.0, 55.0
 XC, WCc = 3.0, 92.0
 L.letra(0.0, YC + HCc + 1.5, 'c')
-L.tarjeta(XC, YC, WCc, HCc, 'FOXA1 and GATA3, not ESR1, go with ERBB2', E.LUMA,
+L.tarjeta(XC, YC, WCc, HCc, 'Correlation with ERBB2 mRNA', E.TINTA,
           'Correlation with ERBB2 mRNA alone (open) and adjusted for the other two genes\nand, where available, copy number (filled). HER2-negative tumors.')
 pc = pd.read_csv(f"{CAP}/D1_parciales.tsv", sep='\t')
 COH = [('TCGA', 'o'), ('METABRIC', 's'), ('SCAN-B', '^')]
 GEN = ['ESR1', 'FOXA1', 'GATA3']
-ax = L.ax(XC + 16.0, YC + 10.0, WCc - 22.0, HCc - 27.0)
+ax = L.ax(XC + 16.0, YC + 10.0, WCc - 22.0, HCc - 19.0)
 ax.set_facecolor('none')
 for gi, g in enumerate(GEN):
     for ci, (coh, mk) in enumerate(COH):
@@ -127,18 +134,22 @@ ax.set_yticks([])
 ax.spines['left'].set_visible(False)
 ax.set_ylim(-0.5, len(GEN) - 0.5)
 ax.set_xlabel('Correlation with ERBB2 mRNA')
-hs = [Line2D([], [], marker=mk, ls='', color=E.TINTA2, ms=3.2, label=coh.replace('TCGA', 'TCGA-BRCA')) for coh, mk in COH]
-ax.legend(handles=hs, loc='lower right', bbox_to_anchor=(1.0, 1.0), ncol=3, fontsize=5.6, handletextpad=0.2, columnspacing=0.9)
+L.rejilla(ax, 'x')
+for yv in (0.5, 1.5):
+    ax.axhline(yv, color=lienzo.REJILLA, lw=0.5, zorder=0)
+hs = [Line2D([], [], marker='o', ls='', mfc='white', mec=E.TINTA2, ms=3.2, label='alone'),
+      Line2D([], [], marker='o', ls='', color=E.TINTA2, ms=3.2, label='partial')] + [Line2D([], [], marker=mk, ls='', color=E.TINTA2, ms=3.2, label=coh.replace('TCGA', 'TCGA-BRCA')) for coh, mk in COH]
+ax.legend(handles=hs, loc='lower right', bbox_to_anchor=(1.0, 1.0), ncol=5, fontsize=5.4, handletextpad=0.2, columnspacing=0.9)
 
 # ── d: número de copias ─────────────────────────────────────────────────────────────────────────────────
 XD = XC + WCc + 4.0
 WD = W - XD
 L.letra(XD - 3.5, YC + HCc + 1.5, 'd')
-L.tarjeta(XD, YC, WD, HCc, 'Gain, not amplification', CNC,
+L.tarjeta(XD, YC, WD, HCc, 'ERBB2 copy number (GISTIC)', E.TINTA,
           'ERBB2 copy number (GISTIC) in each group.')
 t = pd.read_csv(f"{E.RES}/fig_tcga.csv", index_col=0)
 mb = pd.read_csv(f"{CAP}/fig_metabric.csv", index_col=0)
-ax = L.ax(XD + 9.0, YC + 12.0, WD - 13.0, HCc - 31.0)
+ax = L.ax(XD + 9.0, YC + 12.0, WD - 13.0, HCc - 22.0)
 ax.set_facecolor('none')
 x = 0
 for coh, d, col in [('TCGA-BRCA', t, 'gistic'), ('METABRIC', mb, 'cna')]:
@@ -162,6 +173,7 @@ ax.set_xlim(-0.6, x - 0.9)
 ax.set_ylim(0, 100)
 ax.set_yticks([0, 50, 100])
 ax.set_ylabel('Tumors (%)')
+L.rejilla(ax, 'y')
 ax.set_xticks([])
 ax.spines['bottom'].set_visible(False)
 x = XD + 2.0
@@ -169,4 +181,4 @@ for k, nom in [(-1, 'loss'), (0, 'neutral'), (1, 'gain'), (2, 'amplification')]:
     A.add_patch(Rectangle((x, YC + 2.3), 2.4, 2.4, fc=E.CN[k], ec='none'))
     L.t(x + 3.2, YC + 3.5, nom, fontsize=5.6, va='center')
     x += 4.6 + 1.05 * len(nom)
-L.guardar('fig3_v5')
+L.guardar('fig3')

@@ -1,6 +1,6 @@
 # High ERBB2 mRNA in HER2-negative breast cancer: reproducible analysis of TCGA-BRCA, SCAN-B and METABRIC
 
-Code, analysis plan and results for the article *HER2-negative breast tumors with high ERBB2 mRNA are luminal, non-amplified and have more HER2 protein: an integrative analysis of three public cohorts*.
+Code, analysis plan and results for the article *HER2-negative breast tumors with high ERBB2 mRNA are luminal and mostly non-amplified: an integrative analysis of three public cohorts*.
 
 Every number, table and figure of the article can be regenerated from public data with the scripts in this repository.
 
@@ -40,10 +40,8 @@ PYTHON=env/bin/python PYTHON_CAPAS=env_capas/bin/python bash ejecuta_todo.sh
 | 3 | `reanalisis/scripts/analisis2.py`, `datos_figuras.py`, `tabla1.py` | ERBB2 copy number, Cox models and Kaplan–Meier, AUC of IHC 0 vs 1+/2+, per-patient tables, Table 1 |
 | 4 | `02_descarga_capas.sh`, `descarga_metilacion.py`, `analisis_capas.py`, `analisis_deseq_gsea.py` | METABRIC, 17q12 amplicon, methylation, mutations, HER2 protein (RPPA and CPTAC), MBC, FUSCC, SCAN-B by endocrine therapy, DESeq2 and GSEA (`reanalisis/resultados/capas/`) |
 | 5 | `analisis_varianza_prediccion.py`, `d2_cptac_externo.py` | decomposition of ERBB2 mRNA variance (D1), prediction of high HER2 protein (D2) and its check in CPTAC |
-| 6 | `figuras/fig1_v5.py` … `fig4_v5.py`, `figS1_diseno.py`, `figS2_metilacion_v5.py`, `fig4_diseno.py` | Figures 1–4 and Supplementary Figures S1–S3 |
+| 6 | `figuras/fig1.py` … `fig4.py`, `figS1.py`, `figS2_gsea.py`, `figS3_metilacion.py`, `figS4_cohortes.py`, `figS5_pronostico.py` | Figures 1–4 and Figures S1–S5 of Online Resource 1 |
 | 7 | `verificacion/verifica_independiente.py`, `verifica_independiente_capas.py` | recompute the estimates with independent code (see below) |
-
-`figuras/fig1_diseno.py`, `fig2_diseno.py` and `fig3_diseno.py` draw the figures of the earlier two-cohort version of the article and are kept for reference.
 
 The expected outputs are included in `reanalisis/resultados/`. `RESUMEN.md`, `RESUMEN_ADENDA.md`, `RESUMEN_CAPAS.md`, `RESUMEN_C1.md` and `RESUMEN_D.md` summarize all results.
 
@@ -70,4 +68,4 @@ Folder and variable names are in Spanish: `datos` = data, `resultados` = results
 
 ## License
 
-[To be chosen by the authors, e.g. MIT.]
+The code is released under the MIT License (see `LICENSE`). The data belong to their original sources and are not redistributed here.

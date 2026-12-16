@@ -28,9 +28,9 @@ $PYC $S/analisis_deseq_gsea.py
 $PYC $S/analisis_varianza_prediccion.py
 $PYC $S/d2_cptac_externo.py
 
-# 6. Figuras: Figs. 1-4 y S2 (versión 5); S1 y S3 son figS1_diseno y fig4_diseno
-for f in fig1_v5 fig2_v5 fig3_v5 fig4_v5 figS1_diseno fig4_diseno; do (cd figuras && $PY $f.py); done
-(cd figuras && $PYC figS2_metilacion_v5.py)
+# 6. Figuras: Figs. 1-4 del artículo y S1-S5 del Online Resource 1
+for f in fig1 fig2 fig3 fig4 figS1 figS2_gsea figS4_cohortes figS5_pronostico; do (cd figuras && $PY $f.py); done
+(cd figuras && $PYC figS3_metilacion.py)
 
 # 7. Verificación independiente (plan y adendas a-b; capas de las adendas c-d)
 $PY verificacion/verifica_independiente.py

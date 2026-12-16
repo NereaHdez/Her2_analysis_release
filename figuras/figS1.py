@@ -6,6 +6,8 @@ import pandas as pd
 
 import estilo as E
 from lienzo import Lienzo
+import lienzo
+lienzo.SOBRIO = True
 
 E.aplicar()
 reg = pd.read_csv(f"{E.RES}/regresiones.tsv", sep='\t', index_col=0)
@@ -30,10 +32,10 @@ YMAX = y - 0.55
 
 YA, HA = 64.0, 69.0
 L.letra(0.0, H - 0.5, 'a')
-L.tarjeta(3.0, YA, W - 3.0, HA, 'Odds of being GH$^{-}$ before and after adding Luminal A', E.LUMA,
+L.tarjeta(3.0, YA, W - 3.0, HA, 'Odds ratio for GH$^{-}$, without and with Luminal A', E.TINTA,
           'Logistic models of HER2-negative tumors (GH$^{-}$ against GL$^{-}$). Open circles: model without Luminal A.'
           ' Filled circles: model with Luminal A.\nEach row uses the same tumors in both models.')
-AX_Y, AX_H = YA + 9.0, HA - 27.0
+AX_Y, AX_H = YA + 9.0, HA - 22.0
 
 
 def fila_mm(yy):
@@ -53,7 +55,7 @@ for j, (coh, nombre, x0) in enumerate([('TCGA', 'TCGA-BRCA', 50.0), ('SCAN-B', '
         var2 = f'LumA_{k}' if v == 'LumA' else v
         if v != 'LumA' and v not in m1.index:
             ax.text(2.0, yy, 'not available', fontsize=5.6, color=E.TINTA2, ha='center', va='center',
-                    bbox=dict(fc='#f2f2ef', ec='none', pad=0.4))
+                    )
             continue
         vals = []
         for mm, dy, fc in ([(m1, -0.17, 'white')] if v != 'LumA' else []) + [(m2, 0.17, col)]:
@@ -70,6 +72,7 @@ for j, (coh, nombre, x0) in enumerate([('TCGA', 'TCGA-BRCA', 50.0), ('SCAN-B', '
     ax.set_yticks([])
     ax.spines['left'].set_visible(False)
     ax.set_xlabel('Odds ratio for GH$^{-}$ (log scale)')
+    L.rejilla(ax, 'x')
     L.t(x0, AX_Y + AX_H + 4.2, nombre, fontsize=6.6, weight='bold')
 for (yy, v, k) in filas:
     nom, col = [(n, c) for a, n, c in VARS if a == v][0]
@@ -81,13 +84,13 @@ for (yy, v, k) in filas:
 # ── b: sensibilidad al umbral ───────────────────────────────────────────────────────────────────────────
 YB, HB = 3.0, 56.0
 L.letra(0.0, YB + HB + 1.6, 'b')
-L.tarjeta(3.0, YB, W - 3.0, HB, 'The profile does not depend on where the threshold is set', E.TINTA,
+L.tarjeta(3.0, YB, W - 3.0, HB, 'GH$^{-}$ minus GL$^{-}$ (percentage points) by threshold', E.TINTA,
           'Difference between GH$^{-}$ and GL$^{-}$ (percentage points) with the threshold at different percentiles of ERBB2 mRNA.\n'
           'Solid lines: percentiles of HER2-negative tumors. Dashed lines: percentiles of the whole cohort. Open markers: p ≥ 0.05.')
 SV = [('LumA_48', 'Luminal A', E.LUMA), ('ILC', 'lobular', E.ILC), ('TNBC', 'triple-negative', E.PAM50['Basal'])]
 Q = [25, 33, 50, 67, 75]
 for j, (coh, nombre, x0) in enumerate([('TCGA-BRCA', 'TCGA-BRCA', 16.0), ('SCAN-B (GSE202203)', 'SCAN-B', 96.0)]):
-    ax = L.ax(x0, YB + 9.0, 52.0, HB - 27.0)
+    ax = L.ax(x0, YB + 9.0, 52.0, HB - 23.0)
     ax.set_facecolor('none')
     ax.axhline(0, color=E.TINTA2, lw=0.5)
     for v, nom, col in SV:
@@ -109,8 +112,12 @@ for j, (coh, nombre, x0) in enumerate([('TCGA-BRCA', 'TCGA-BRCA', 16.0), ('SCAN-
     ax.set_yticks([-40, -20, 0, 20, 40])
     ax.set_yticklabels(['−40', '−20', '0', '+20', '+40'])
     ax.set_xlabel('Threshold (percentile of ERBB2 mRNA)')
+    L.rejilla(ax, 'y')
     if j == 0:
         ax.set_ylabel('GH$^{-}$ minus GL$^{-}$ (points)')
     ax.axvline(50, color=E.GRIS_CLARO, lw=0.5, zorder=0)
-    L.t(x0, YB + HB - 15.0, nombre, fontsize=6.6, weight='bold')
-L.guardar('figS1_diseno')
+    L.t(x0, YB + HB - 10.0, nombre, fontsize=6.6, weight='bold')
+L.t(8.0, YA + HA - 1.0, '○ without Luminal A   ● with Luminal A (same tumors in both models)', fontsize=5.4, color=E.TINTA2)
+L.t(8.0, YB + HB - 4.6, 'Solid: percentiles of HER2-negative tumors. Dashed: percentiles of the whole cohort. Open: p ≥ 0.05.',
+    fontsize=5.4, color=E.TINTA2)
+L.guardar('figS1')

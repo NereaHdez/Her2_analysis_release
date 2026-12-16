@@ -120,6 +120,15 @@ _ct = pd.crosstab(_x['HER2_low_status_RE'], _x['Amp_Peak.21_17q12'])   # FUSCC H
 for _g in _ct.index:
     anade(_ct.loc[_g].sum()); anade(_ct.loc[_g, 'Ga'] / _ct.loc[_g].sum())
 
+# Table S1 del suplementario: tumores con cada capa (copias, mutaciones, seguimiento)
+import json
+_t1 = pd.read_csv(RES / 'fig_tcga.csv', index_col=0)
+_s1 = pd.read_csv(RES / 'fig_scanb.csv', index_col=0)
+anade(int(_t1.gistic.notna().sum())); anade(int(_t1.PFS_MONTHS.notna().sum()))
+anade(int(_t1.index.isin({s_[:12] for s_ in json.load(open(RES.parent / 'datos' / 'capas' / 'tcga_secuenciadas.json'))}).sum()))
+_sv = pd.read_csv(CAPAS / 'fig_scanb_superv_todos.csv', index_col=0).replace('NA', float('nan'))
+anade(int(_sv.loc[_sv.index.isin(_s1.index), 'overall survival event'].notna().sum()))
+
 # 2. números del manuscrito
 import sys
 CON_CAPAS = '--capas' in sys.argv          # las capas son fuente legítima de las cifras del texto

@@ -8,6 +8,8 @@ from matplotlib.patches import Arc, Circle, Ellipse, FancyArrowPatch, FancyBboxP
 import estilo as E
 
 TARJETA = "#f2f2ef"
+REJILLA = "#E3E3E3"   # líneas guía de los ejes (figuras v6)
+SOBRIO = False   # True (figuras v6): sin tarjeta, franja ni pastillas; título corto en negro y nada más
 
 
 def tinte(h, f=0.80):
@@ -29,6 +31,7 @@ class Lienzo:
         return self.fig.add_axes([x / self.W, y / self.H, w / self.W, h / self.H])
 
     def letra(self, x, y, s):
+        self._letras = getattr(self, "_letras", []) + [(x, y)]
         self.A.text(x, y, s, fontsize=8, weight="bold", color=E.TINTA, va="top", ha="left")
 
     def t(self, x, y, s, **kw):
@@ -38,6 +41,14 @@ class Lienzo:
         return self.A.text(x, y, s, **kw)
 
     def tarjeta(self, x, y, w, h, titulo, color, frase=None):
+        if SOBRIO:          # solo el título del panel, en negro; la explicación va en el pie
+            cand = [(lx, ly) for lx, ly in getattr(self, "_letras", []) if abs(lx - x) < 8 and 0 < ly - (y + h) < 8]
+            if cand:            # en la línea de la letra, justo a su derecha
+                lx, ly = min(cand, key=lambda c: abs(c[0] - x))
+                self.t(lx + 4.2, ly - 0.45, titulo, fontsize=6.5, weight="bold")
+            else:
+                self.t(x + 1.8, y + h - 2.4, titulo, fontsize=6.5, weight="bold")
+            return
         bx = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1.0", fc=TARJETA, ec="none", zorder=0)
         self.A.add_patch(bx)
         st = Rectangle((x, y + h - 0.9), w, 0.9, fc=color, ec="none", zorder=1)
@@ -48,12 +59,20 @@ class Lienzo:
             self.t(x + 1.8, y + h - 6.6, frase, fontsize=6.0, linespacing=1.25)
 
     def pastilla(self, xr, y, s, color, fs=5.8):
-        """Pastilla plana que acaba en xr (derecha), centrada en y."""
+        """Pastilla plana que acaba en xr (derecha), centrada en y. Con SOBRIO, texto llano en el color."""
+        if SOBRIO:
+            self.A.text(xr, y, s, fontsize=fs, color=color, ha="right", va="center", zorder=3)
+            return xr - 0.98 * len(s) * fs / 5.8
         w = 2.2 + 0.98 * len(re.sub(r"\$\^\{(.)\}\$", r"\1", s)) * fs / 5.8 + (1.6 if "$" in s else 0)
         self.A.add_patch(FancyBboxPatch((xr - w, y - 1.8), w, 3.6, boxstyle="round,pad=0,rounding_size=0.7",
                                         fc=tinte(color, 0.78), ec="none", zorder=2))
         self.A.text(xr - w / 2, y, s, fontsize=fs, color=color, ha="center", va="center", zorder=3)
         return xr - w
+
+    def rejilla(self, ax, eje="y"):
+        """Rejilla muy clara detrás de los datos, en las marcas principales del eje (figuras v6)."""
+        ax.grid(axis=eje, color=REJILLA, lw=0.35, zorder=0)
+        ax.set_axisbelow(True)
 
     def flecha(self, p0, p1, col=E.GRIS, lw=0.7):
         self.A.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>,head_length=2.2,head_width=1.3", color=col, lw=lw,
