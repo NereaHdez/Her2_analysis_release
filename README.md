@@ -4,6 +4,8 @@ Code, analysis plan and results for the article *HER2-negative breast tumors wit
 
 Every number, table and figure of the article can be regenerated from public data with the scripts in this repository.
 
+Version 2.0.0 corresponds to this article. The code of an earlier version of the study is kept under the tag `v1.0.0`.
+
 ## Data
 
 All data are public. `reanalisis/scripts/00_descarga_datos.sh` downloads the data of the original plan (about 400 MB), and `02_descarga_capas.sh` and `descarga_metilacion.py` download the data of the additional layers (about 40 MB).
