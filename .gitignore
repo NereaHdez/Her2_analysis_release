@@ -1,0 +1,4 @@
+reanalisis/datos/
+__pycache__/
+*.pyc
+figuras/*.png
