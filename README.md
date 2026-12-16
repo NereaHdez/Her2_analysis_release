@@ -1,114 +1,73 @@
-# Her2_analysis
+# High ERBB2 mRNA in HER2-negative breast cancer: reproducible analysis of TCGA-BRCA, SCAN-B and METABRIC
 
-Analysis code for:
+Code, analysis plan and results for the article *HER2-negative breast tumors with high ERBB2 mRNA are luminal and mostly non-amplified: an integrative analysis of three public cohorts*.
 
-> Hernandez N\*, Garach I\*, Ortuño FM, Herrera LJ, Valenzuela O, Rojas I.
-> *A non-amplified, ERBB2 mRNA-high luminal subset of HER2-negative breast cancer
-> carries more HER2 protein than its IHC score indicates: a multi-cohort
-> transcriptomic and proteogenomic analysis.* Submitted to NAR Genomics and
-> Bioinformatics. (\*equal contribution)
+Every number, table and figure of the article can be regenerated from public data with the scripts in this repository.
 
-The code is in Python 3, with some survival and summary tables reproduced in R
-(`tcga_pipeline/r/`). It uses only public data (see **Data** below); no data are
-redistributed here.
-
-## Group naming
-
-The code uses the original group labels. Their correspondence with the paper is:
-
-| Code | Paper  | HER2 status | *ERBB2* mRNA (cohort median split) |
-|------|--------|-------------|------------------------------------|
-| G1   | N-Low  | negative    | below median                       |
-| G2   | N-High | negative    | at or above median                 |
-| G3   | P-Low  | positive    | below median                       |
-| G4   | P-High | positive    | at or above median                 |
-
-## Installation
-
-```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-The analyses were run with Python 3.14 and the package versions pinned in
-`requirements.txt`.
+Version 2.0.0 corresponds to this article. The code of an earlier version of the study is kept under the tag `v1.0.0`.
 
 ## Data
 
-All scripts read their inputs from one data directory, given by the environment
-variable `HER2_DATA_DIR` (default: the repository root):
+All data are public. `reanalisis/scripts/00_descarga_datos.sh` downloads the data of the original plan (about 400 MB), and `02_descarga_capas.sh` and `descarga_metilacion.py` download the data of the additional layers (about 40 MB).
+
+| Cohort | Data | Source |
+|---|---|---|
+| TCGA-BRCA | STAR gene counts (GDC harmonized) | GDC hub of UCSC Xena |
+| TCGA-BRCA | HER2 IHC/FISH, ER, PR, histology; PAM50 subtype; ERBB2 copy number (GISTIC, log2CNA) | cBioPortal (`brca_tcga`, `brca_tcga_pan_can_atlas_2018`) |
+| TCGA-BRCA | HER2 and HER2 pY1248 protein (RPPA), HER2 protein by mass spectrometry (CPTAC), 17q12 amplicon copy number, MC3 mutations | cBioPortal (`brca_tcga_pan_can_atlas_2018`) |
+| TCGA-BRCA | Illumina 450K methylation, 51 ERBB2 probes | GDC hub of UCSC Xena |
+| SCAN-B | Raw gene counts and clinical annotation (3,207 tumors) | GEO GSE202203 |
+| METABRIC | Clinical data, mRNA (microarray), copy number, RRBS promoter methylation | cBioPortal (`brca_metabric`) |
+| CPTAC 2020 | mRNA and HER2 protein (mass spectrometry) | cBioPortal (`brca_cptac_2020`) |
+| MBC Project | mRNA of metastatic tumors | cBioPortal (`brca_mbcproject_2022`) |
+| FUSCC | Source data of Dai et al. 2023 (Nat Commun 14:5112) | Springer supplementary file |
+| PAM50 | Centroids `pam50.robust` | genefu (Bioconductor) |
+| Hallmark | MSigDB Hallmark 2020 gene sets | Enrichr |
+
+## How to run
+
+Two Python 3.10 environments are used. `requirements.txt` covers the main analysis, figures and verification, and `requirements_capas.txt` covers the methylation download, DESeq2/GSEA and the variance and prediction analyses (it needs a newer SciPy for PyDESeq2).
 
 ```bash
-export HER2_DATA_DIR=/path/to/data      # Windows: set HER2_DATA_DIR=C:\path\to\data
+python3.10 -m venv env      && env/bin/pip install -r requirements.txt
+python3.10 -m venv env_capas && env_capas/bin/pip install -r requirements_capas.txt
+PYTHON=env/bin/python PYTHON_CAPAS=env_capas/bin/python bash ejecuta_todo.sh
 ```
 
-File names below are the ones the scripts expect inside `HER2_DATA_DIR`.
-
-| Dataset | Source | Expected file(s) |
+| Step | Script | Output |
 |---|---|---|
-| TCGA-BRCA STAR gene counts (hg38) | GDC Data Portal | `star_counts_raw/` (per-sample files) and the matrix built from them, `TCGA_BRCA_star_counts_matrix.parquet` |
-| TCGA-BRCA clinical XML | GDC Data Portal | parsed by `01_parse_clinical_xmls.py` into `clinical_master.csv` |
-| TCGA Pan-Cancer Atlas clinical data and copy number | cBioPortal study `brca_tcga_pan_can_atlas_2018` | `brca_tcga_pan_can_atlas_2018_clinical_data (2).tsv`, `brca_tcga_pan_can_atlas_2018/` |
-| TCGA RPPA | TCGA Pan-Cancer Atlas | `RPPA_expression_matrix (1).csv` |
-| TCGA somatic mutations (MC3) | UCSC Xena / GDC | `TCGA-BRCA.somaticmutation_wxs.tsv.gz` |
-| TCGA 450K methylation | UCSC Xena / GDC | `TCGA-BRCA.methylation450.tsv.gz` (ERBB2 probes extracted to `erbb2_methyl_betas.tsv`) |
-| CPTAC-BRCA proteogenomics | Krug et al., *Cell* 2020, Supplementary Data 1 | `Supplementary_Data_1_CPTAC.csv` |
-| SCAN-B | GEO GSE96058 | `SCAN-B/` |
-| METABRIC | cBioPortal study `brca_metabric` | `Validaciones extra/brca_metabric/` |
-| MBC Project | cBioPortal study `brca_mbcproject_2022` | `Validaciones extra/brca_mbcproject_2022/` |
-| FUSCC HER2-low cohort | Source data of Dai et al., *Nat Commun* 2023 | `Validaciones extra/Minimum dataset.xlsx` |
+| 0 | `reanalisis/scripts/00_descarga_datos.sh` | `reanalisis/datos/` |
+| 1 | `reanalisis/scripts/01_prepara_datos.py`, `construye_tcga_xena.py` | clinical tables, gene map, PAM50 centroids, TCGA log2(CPM+1) matrix |
+| 2 | `reanalisis/scripts/analisis.py` | groups, PAM50 with 50 and 48 genes, logistic models, KHB mediation, SCAN-B replication, threshold sensitivity |
+| 3 | `reanalisis/scripts/analisis2.py`, `datos_figuras.py`, `tabla1.py` | ERBB2 copy number, Cox models and Kaplan–Meier, AUC of IHC 0 vs 1+/2+, per-patient tables, Table 1 |
+| 4 | `02_descarga_capas.sh`, `descarga_metilacion.py`, `analisis_capas.py`, `analisis_deseq_gsea.py` | METABRIC, 17q12 amplicon, methylation, mutations, HER2 protein (RPPA and CPTAC), MBC, FUSCC, SCAN-B by endocrine therapy, DESeq2 and GSEA (`reanalisis/resultados/capas/`) |
+| 5 | `analisis_varianza_prediccion.py`, `d2_cptac_externo.py` | decomposition of ERBB2 mRNA variance (D1), prediction of high HER2 protein (D2) and its check in CPTAC |
+| 6 | `figuras/fig1.py` … `fig4.py`, `figS1.py`, `figS2_gsea.py`, `figS3_metilacion.py`, `figS4_cohortes.py`, `figS5_pronostico.py` | Figures 1–4 and Figures S1–S5 of Online Resource 1 |
+| 7 | `verificacion/verifica_independiente.py`, `verifica_independiente_capas.py` | recompute the estimates with independent code (see below) |
 
-Intermediate files (`erbb2_gistic_cna.csv`, `erbb2_mutations.tsv`,
-`erbb2_methyl_probes.csv`, `deseq2_G2vsG1_results.csv`, the FUSCC `master_fuscc.csv`)
-are produced by the scripts listed below.
+The expected outputs are included in `reanalisis/resultados/`. `RESUMEN.md`, `RESUMEN_ADENDA.md`, `RESUMEN_CAPAS.md`, `RESUMEN_C1.md` and `RESUMEN_D.md` summarize all results.
 
-## Running the analysis
+## Verification
 
-1. **Clinical table:** `python 01_parse_clinical_xmls.py --xml_dir <xml dir> --output clinical_master.csv`
-2. **TCGA pipeline** (group definition, tables, logistic models, RPPA, copy number,
-   methylation, mutations, METABRIC, CPTAC, sensitivity analyses):
-   `python run_tcga.py --all` (single steps: `python run_tcga.py --steps 08 16`).
-   `tcga_pipeline/common.py` builds the analytic cohort (n = 594) once and caches it.
-3. **Differential expression and GSEA:** `python run_pydeseq2.py`, then
-   `python run_enrichment.py`.
-4. **FUSCC:** in `Validaciones extra/fuscc_analysis/`, run `build_master.py`, then
-   `analyze.py`, `analyze2.py` and `triangulate.py`.
-5. **Figures:** see the table below.
+- `verificacion/verifica_independiente.py` recomputes the main estimates of the plan and of amendments a and b with scikit-learn, lifelines, and χ² and AUC written by hand.
+- `verificacion/verifica_independiente_capas.py` recomputes the additional layers from the downloaded files without importing any analysis script. It uses Mann–Whitney, Fisher and Benjamini–Hochberg written by hand, R² and LMG with numpy, partial correlations from the inverse correlation matrix, Cox models with lifelines, and a Newton logistic regression with its own cross-validation folds. For DESeq2 and GSEA it checks direction and ranking with a Welch t-test per gene and a mean score per Hallmark set. It reports 229 checks, all passing.
+- `verificacion/verifica_cifras.py [--capas] manuscript.tex [other.tex ...]` checks every number in the manuscript files against the outputs in `reanalisis/resultados/`. With `--capas`, numbers that match only the outputs of the additional layers are accepted. Without it, they are listed separately for review.
 
-## Figures
+## Analysis plan
 
-| Paper figure | Script(s) |
+The plan and its amendments are in `reanalisis/` (in Spanish). Each was written before the analyses it describes were run, and `reanalisis/PLAN.md5` lists their MD5 checksums (`md5sum -c PLAN.md5`).
+
+| File | Content |
 |---|---|
-| Figure 1 | `tcga_pipeline/step01_distribution.py`, `redesign_fig1_fig2.py` |
-| Figure 2 | `generate_main_figures.py`, `assemble_figures.py` |
-| Figure 3 | `fig3_gsea_styled.py`, `regen_gsea_figure.py` |
-| Figure 4 | `fig_mechanism.py` |
-| Figure 5 | `generate_main_figures.py` (`fig5()`) |
-| Figure 6 | `protein_concordance.py` |
-| Figure 7 | `generate_main_figures.py`, `assemble_figures.py` |
-| Figure 8 | `metabric_validation.py`, `fig_metabric_final.py` |
-| Figure 9 | `fig_fuscc_validation.py` |
-| Supplementary Figure S1 | `tcga_pipeline/step13_sensitivity.py`, `generate_npj_figures.py` |
-| Supplementary Figure S2 | `mbc_metastatic.py` |
-| Supplementary Figure S3 | `ilc_classifier.py` |
-| Supplementary Figure S4 | `fig_fuscc_triangulation.py` |
+| `PLAN_REANALISIS.md` | definitions, analyses A–E and their criteria |
+| `ADENDA_20261215_cn_supervivencia.md` | analyses F–H (copy number, prognosis, AUC) |
+| `NOTA_20261215_codificacion_ganglios.md` | coding of nodal status in SCAN-B |
+| `ADENDA_20261215b_correcciones_datos.md` | HER2 status from the clinical group in SCAN-B; exclusion of IHC/FISH-discordant tumors in TCGA |
+| `ADENDA_20261216c_capas.md` | additional layers C1–C12 (expression programs, amplicon, methylation, mutations, protein, METABRIC, MBC, FUSCC, endocrine therapy, IHC 0/1+ only, simulated IHC reclassification) |
+| `ADENDA_20261216d_varianza_y_prediccion.md` | D1 (variance decomposition of ERBB2 mRNA) and D2 (prediction of high HER2 protein) |
 
-Other scripts: `misclassification_sensitivity.py` (IHC scoring-error simulation
-reported in the Results), `ihc0_ultralow_bridge.py` (IHC 0 comparison with the IHC 1+
-protein distribution), `regen_rppa_within_ihc.py` (stand-alone version of Figure 5A),
-`concordance_3way.py`, `cross_platform_compare.py`, `amplicon_cna.py`,
-`verify_rppa.py`.
-
-## Notes
-
-- Comments and some printed output are partly in Spanish.
-- Random seeds are fixed in the scripts (GSEA: 0; bootstrap and classifiers: 42).
+Folder and variable names are in Spanish: `datos` = data, `resultados` = results, `figuras` = figures, `verificacion` = verification, `capas` = layers.
 
 ## License
 
-MIT (see `LICENSE`).
-
-## Citation
-
-See `CITATION.cff`.
+The code is released under the MIT License (see `LICENSE`). The data belong to their original sources and are not redistributed here.

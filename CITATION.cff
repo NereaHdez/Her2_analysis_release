@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below."
-title: "Her2_analysis: analysis code for the ERBB2 mRNA-high HER2-negative breast cancer study"
-version: 1.0.0
-date-released: 2026-10-13
+title: "Reproducible analysis of high ERBB2 mRNA in HER2-negative breast cancer (TCGA-BRCA, SCAN-B, METABRIC)"
+version: 2.0.0
+date-released: 2026-12-16
 license: MIT
-repository-code: "https://github.com/NereaHdez/Her2_analysis"
+repository-code: "https://github.com/NereaHdez/Her2_analysis_release"
 authors:
   - family-names: Hernandez
     given-names: Nerea
