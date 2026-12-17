@@ -12,9 +12,6 @@ authors:
   - family-names: Garach
     given-names: Ignacio
     affiliation: University of Granada
-  - family-names: Ortuño
-    given-names: Francisco M.
-    affiliation: University of Granada
   - family-names: Herrera
     given-names: Luis J.
     affiliation: University of Granada
@@ -23,4 +20,7 @@ authors:
     affiliation: University of Granada
   - family-names: Rojas
     given-names: Ignacio
+    affiliation: University of Granada
+  - family-names: Ortuño
+    given-names: Francisco M.
     affiliation: University of Granada
